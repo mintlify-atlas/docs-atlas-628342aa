@@ -1,0 +1,66 @@
+---
+title: "API overview"
+description: "Overview of the freeCodeCamp REST API — base URL, versioning, response formats, and rate limits."
+---
+
+The freeCodeCamp API is a [Fastify](https://fastify.dev/)-based REST API written in TypeScript. It powers the freeCodeCamp web client and handles everything from user authentication and challenge submissions to certificate verification and account settings.
+
+## Base URL
+
+```
+https://www.freecodecamp.org/api
+```
+
+All responses are JSON.
+
+## Route categories
+
+The API is divided into two route categories:
+
+<CardGroup cols={2}>
+  <Card title="Public endpoints" icon="globe" href="/api/endpoints">
+    Open routes that do not require authentication. Anyone can call these to retrieve public user profiles, verify certificates, or fetch daily coding challenges.
+  </Card>
+  <Card title="Protected endpoints" icon="lock" href="/api/endpoints">
+    Routes that require a valid session cookie. Used by the freeCodeCamp web client after a user logs in to submit challenges, update settings, and manage their account.
+  </Card>
+</CardGroup>
+
+## Authentication
+
+freeCodeCamp uses session-based authentication. After logging in through the web app, the API sets a signed session cookie (containing a JWT) that authenticates all subsequent requests. See the [Authentication](/api/authentication) page for details on the login flow.
+
+<Note>
+  The API does not issue API keys to third parties. It is designed exclusively for use by the freeCodeCamp web client.
+</Note>
+
+## CSRF protection
+
+All state-changing requests — `POST`, `PUT`, and `DELETE` — require CSRF protection in addition to a valid session cookie. You must include:
+
+- The `csrf_token` **cookie** (set automatically by the server after login)
+- A matching `csrf-token` **request header** with the same value
+
+Requests that mutate state without a valid CSRF token will be rejected.
+
+## Response format
+
+All responses use `Content-Type: application/json`. Successful responses return the requested data directly as a JSON object or array. Error responses include a `type` and `message` field where applicable:
+
+```json
+{
+  "type": "danger",
+  "message": "flash.wrong-updating"
+}
+```
+
+## Further reading
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api/authentication">
+    Email magic links, GitHub OAuth, session cookies, and sign-out.
+  </Card>
+  <Card title="Endpoints" icon="code" href="/api/endpoints">
+    Full reference for all public and protected API endpoints.
+  </Card>
+</CardGroup>

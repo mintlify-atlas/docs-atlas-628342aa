@@ -1,0 +1,132 @@
+---
+title: "Translations"
+description: "How freeCodeCamp curriculum content is translated and how to contribute translations."
+---
+
+freeCodeCamp's curriculum is available in multiple languages. The primary source of truth is always the English content in `curriculum/challenges/english/`. Translated versions mirror that structure in parallel directories.
+
+## Supported languages
+
+The following languages are currently supported in the client and curriculum:
+
+| Language | Locale directory |
+| --- | --- |
+| English | `english/` |
+| Spanish (Español) | `espanol/` |
+| Portuguese | `portuguese/` |
+| Italian | `italian/` |
+| German | `german/` |
+| Japanese | `japanese/` |
+| Korean | `korean/` |
+| Chinese (Simplified) | `chinese/` |
+| Chinese (Traditional) | `chinese-traditional/` |
+| Ukrainian | `ukrainian/` |
+| Swahili | `swahili/` |
+
+<Note>
+  This list reflects the locales currently present in `client/i18n/locales/`. New languages are added by the freeCodeCamp core team in coordination with active language moderator communities.
+</Note>
+
+## What gets translated
+
+| Content | Translated? |
+| --- | --- |
+| Challenge description text | Yes |
+| Hint / test failure messages | Yes |
+| UI strings (buttons, labels, navigation) | Yes |
+| Block and superblock intro text | Yes |
+| Code inside seed or solution blocks | No |
+| Variable names and function names | No |
+| Challenge `id` and `dashedName` frontmatter | No |
+
+Code, identifiers, and structural metadata must remain identical across all language versions. Only human-readable prose is translated.
+
+## Translation platform
+
+freeCodeCamp uses **Crowdin** as its external translation management platform. Most contributors should translate through Crowdin rather than editing files directly in the repository.
+
+<Info>
+  Direct pull requests that modify translated challenge files (outside of `english/`) are generally not accepted. Translations flow from Crowdin into the repository through an automated process managed by the core team.
+</Info>
+
+## How to contribute translations
+
+<Steps>
+  <Step title="Join the Crowdin project">
+    Go to the [freeCodeCamp Crowdin project](https://crowdin.com/project/freecodecamp) and create a free account or log in with GitHub. No special permissions are required to start translating.
+  </Step>
+
+  <Step title="Select your language">
+    On the project dashboard, select the language you want to contribute to. If your language is not listed, post a request on the [freeCodeCamp forum](https://forum.freecodecamp.org) to have it added.
+  </Step>
+
+  <Step title="Translate strings in the Crowdin editor">
+    The Crowdin editor shows the English source string on the left and a text field for your translation on the right. Work through the files in the language's queue.
+
+    Focus on these file types first — they have the highest learner impact:
+    - `curriculum/challenges/` — challenge descriptions and hint messages
+    - `client/i18n/locales/english/translations.json` — UI strings
+    - `client/i18n/locales/english/intro.json` — block and superblock descriptions
+  </Step>
+
+  <Step title="Submit for review">
+    After saving a translation in Crowdin, it enters a review queue. A language moderator will approve or suggest edits. You may be asked to revise translations to improve clarity or accuracy.
+  </Step>
+
+  <Step title="Translations are merged into the repository">
+    Approved translations are periodically synced from Crowdin into the repository by the core team. The `pnpm run i18n-sync` script (`tools/scripts/sync-i18n.ts`) propagates English challenge files to language directories and keeps IDs and dashed names in sync.
+  </Step>
+</Steps>
+
+## Language moderators
+
+Language moderators are volunteer contributors who review and approve translations submitted through Crowdin. They are responsible for:
+
+- Ensuring translation quality and consistency within their language
+- Approving or requesting changes to submitted translations
+- Coordinating with the core team on language-specific issues
+
+To become a language moderator, demonstrate sustained high-quality translation work and reach out through the freeCodeCamp forum.
+
+## Quality guidelines
+
+<AccordionGroup>
+  <Accordion title="Do not submit raw machine translations">
+    Machine-translated text (from Google Translate, DeepL, or similar tools) is not acceptable without human review and editing. Automated translations often miss technical nuance and produce awkward phrasing. Submissions identified as unedited machine output will be rejected.
+  </Accordion>
+
+  <Accordion title="Keep code references untranslated">
+    When a description mentions an HTML tag, CSS property, or JavaScript method by name, leave the code reference in English exactly as it appears in the source. Wrap it in backticks if the source does.
+
+    ```
+    # correct (Spanish)
+    Agrega un atributo `target` con el valor `_blank`.
+
+    # incorrect
+    Agrega un atributo `objetivo` con el valor `_vacío`.
+    ```
+  </Accordion>
+
+  <Accordion title="Preserve Markdown formatting">
+    Keep all Markdown syntax — backticks, bold, links, lists — intact in your translation. Changing the formatting breaks the rendered output for learners.
+  </Accordion>
+
+  <Accordion title="Never edit id or dashedName">
+    The `id` and `dashedName` frontmatter fields must be identical across all language versions of a challenge. The `sync-i18n` script enforces this automatically, but manually editing them in a PR will cause build failures.
+  </Accordion>
+</AccordionGroup>
+
+## The i18n curriculum directory
+
+The `curriculum/i18n-curriculum/` directory is managed by the automated sync process. It is currently empty in many local setups because translated content lives in `curriculum/challenges/<locale>/` and is populated by the Crowdin sync pipeline, not by contributors directly.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Challenge format" href="/contributing/curriculum/challenge-format">
+    Understand the structure of challenge files that get translated.
+  </Card>
+  <Card title="Contributing overview" href="/contributing/overview">
+    All the ways you can contribute to freeCodeCamp beyond translations.
+  </Card>
+</CardGroup>

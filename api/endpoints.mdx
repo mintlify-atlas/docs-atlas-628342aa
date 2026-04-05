@@ -1,0 +1,795 @@
+---
+title: "API endpoints"
+description: "Reference for all freeCodeCamp API endpoints — request parameters, response fields, and examples."
+---
+
+All endpoints are relative to the base URL `https://www.freecodecamp.org/api`.
+
+Protected endpoints require a valid session cookie and a matching `csrf-token` header. See [Authentication](/api/authentication) for details.
+
+---
+
+## Status
+
+### GET /status/ping
+
+Health check. Returns a pong response if the API is running.
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/status/ping
+```
+
+</CodeGroup>
+
+<ResponseField name="msg" type="string" required>
+  Always `"pong"` when the API is healthy.
+</ResponseField>
+
+```json Response
+{
+  "msg": "pong"
+}
+```
+
+### GET /status/version
+
+Returns the currently deployed API version string.
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/status/version
+```
+
+</CodeGroup>
+
+<ResponseField name="version" type="string" required>
+  The deployment version identifier.
+</ResponseField>
+
+---
+
+## Authentication
+
+### POST /signout
+
+Signs out the currently authenticated user and clears all session cookies.
+
+<Warning>
+  This endpoint requires a valid session cookie and a `csrf-token` header.
+</Warning>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url https://www.freecodecamp.org/api/signout \
+  --header "csrf-token: <your-csrf-token>" \
+  --cookie "jwt_access_token=<your-session-cookie>; csrf_token=<your-csrf-token>"
+```
+
+</CodeGroup>
+
+```json 200 Response
+{}
+```
+
+### GET /auth/github
+
+Initiates the GitHub OAuth login flow. Redirects the user to GitHub for authorization. This endpoint is handled by the Auth0 integration and not called directly — it is triggered by the freeCodeCamp web client sign-in page.
+
+### GET /mobile-login
+
+Authenticates a mobile app user using an Auth0 access token passed in the `Authorization` header. On success, sets the session cookie.
+
+<Info>
+  This endpoint is intended for the freeCodeCamp mobile application and requires a valid Auth0 access token.
+</Info>
+
+---
+
+## User (Public)
+
+### GET /users/get-public-profile
+
+Returns the public profile for a given username. The fields returned depend on the user's privacy settings.
+
+<Note>
+  This endpoint is restricted to requests originating from the freeCodeCamp ecosystem. Requests from `curl`, Python HTTP clients, or Google Apps Script are blocked.
+</Note>
+
+<CodeGroup>
+
+```bash cURL
+curl "https://www.freecodecamp.org/api/users/get-public-profile?username=johndoe"
+```
+
+</CodeGroup>
+
+**Query parameters**
+
+<ParamField query="username" type="string" required>
+  The username of the profile to retrieve.
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="entities" type="object" required>
+  <Expandable title="properties">
+    <ResponseField name="user" type="object" required>
+      A map of username to profile data. The profile object shape depends on the user's privacy settings.
+
+      If the profile is locked (`isLocked: true`), only minimal data is returned:
+
+      <Expandable title="locked profile">
+        <ResponseField name="isLocked" type="boolean">Always `true`.</ResponseField>
+        <ResponseField name="profileUI" type="object">The user's privacy configuration.</ResponseField>
+        <ResponseField name="username" type="string">The user's username.</ResponseField>
+        <ResponseField name="usernameDisplay" type="string">The display version of the username.</ResponseField>
+      </Expandable>
+
+      If the profile is public, the following fields are returned (each controlled by the user's privacy settings):
+
+      <Expandable title="public profile">
+        <ResponseField name="username" type="string">The user's username.</ResponseField>
+        <ResponseField name="usernameDisplay" type="string">The display version of the username.</ResponseField>
+        <ResponseField name="name" type="string">The user's display name (empty if `showName` is false).</ResponseField>
+        <ResponseField name="about" type="string">The user's bio (empty if `showAbout` is false).</ResponseField>
+        <ResponseField name="location" type="string">The user's location (empty if `showLocation` is false).</ResponseField>
+        <ResponseField name="joinDate" type="string">ISO 8601 date when the account was created (empty if `showAbout` is false).</ResponseField>
+        <ResponseField name="picture" type="string">URL of the user's avatar.</ResponseField>
+        <ResponseField name="points" type="number | null">Total points earned (`null` if `showPoints` is false).</ResponseField>
+        <ResponseField name="isDonating" type="boolean | null">Whether the user is a donor (`null` if `showDonation` is false).</ResponseField>
+        <ResponseField name="calendar" type="object">Heatmap data as a map of Unix timestamps to `1` (empty if `showHeatMap` is false).</ResponseField>
+        <ResponseField name="completedChallenges" type="array">List of completed challenges (empty if `showTimeLine` is false).</ResponseField>
+        <ResponseField name="portfolio" type="array">Portfolio items (empty if `showPortfolio` is false).</ResponseField>
+        <ResponseField name="experience" type="array">Work experience entries (empty if `showExperience` is false).</ResponseField>
+        <ResponseField name="profileUI" type="object">The user's privacy settings object.</ResponseField>
+        <ResponseField name="twitter" type="string">Twitter/X profile URL (if set).</ResponseField>
+        <ResponseField name="bluesky" type="string">Bluesky profile URL (if set).</ResponseField>
+        <ResponseField name="githubProfile" type="string">GitHub profile URL (if set).</ResponseField>
+        <ResponseField name="linkedin" type="string">LinkedIn profile URL (if set).</ResponseField>
+        <ResponseField name="website" type="string">Personal website URL (if set).</ResponseField>
+        <ResponseField name="yearsTopContributor" type="string[]">Years in which the user was a top contributor.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="result" type="string" required>
+  The username key used in `entities.user`.
+</ResponseField>
+
+### GET /users/exists
+
+Checks whether a username is already taken.
+
+<CodeGroup>
+
+```bash cURL
+curl "https://www.freecodecamp.org/api/users/exists?username=johndoe"
+```
+
+</CodeGroup>
+
+**Query parameters**
+
+<ParamField query="username" type="string" required>
+  The username to check.
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="exists" type="boolean" required>
+  `true` if the username is taken or restricted, `false` otherwise.
+</ResponseField>
+
+---
+
+## Daily Coding Challenge (Public)
+
+### GET /daily-coding-challenge/today
+
+Returns today's daily coding challenge (based on US Central time).
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/daily-coding-challenge/today
+```
+
+</CodeGroup>
+
+**Response (200)**
+
+<ResponseField name="id" type="string" required>
+  The challenge's unique ObjectId (24-character hex string).
+</ResponseField>
+
+<ResponseField name="date" type="string" required>
+  ISO 8601 datetime string for the challenge date.
+</ResponseField>
+
+<ResponseField name="challengeNumber" type="number" required>
+  Sequential number of the challenge.
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  The challenge title.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  The challenge description.
+</ResponseField>
+
+<ResponseField name="javascript" type="object" required>
+  JavaScript version of the challenge.
+  <Expandable title="properties">
+    <ResponseField name="challengeFiles" type="array" required>
+      Starter code files. Each item has `contents` (string) and `fileKey` (string).
+    </ResponseField>
+    <ResponseField name="tests" type="array" required>
+      Test cases. Each item has `text` (string) and `testString` (string).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="python" type="object" required>
+  Python version of the challenge. Same shape as `javascript`.
+</ResponseField>
+
+### GET /daily-coding-challenge/date/:date
+
+Returns the daily coding challenge for a specific date.
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/daily-coding-challenge/date/2024-11-15
+```
+
+</CodeGroup>
+
+**Path parameters**
+
+<ParamField path="date" type="string" required>
+  The date in `YYYY-MM-DD` format. Challenges for future dates are not returned.
+</ParamField>
+
+**Response**: Same shape as `GET /daily-coding-challenge/today`.
+
+### GET /daily-coding-challenge/month/:month
+
+Returns a summary list of all daily coding challenges published in a given month.
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/daily-coding-challenge/month/2024-11
+```
+
+</CodeGroup>
+
+**Path parameters**
+
+<ParamField path="month" type="string" required>
+  The year and month in `YYYY-MM` format.
+</ParamField>
+
+**Response (200)** — array of objects:
+
+<ResponseField name="id" type="string" required>Challenge ObjectId.</ResponseField>
+<ResponseField name="date" type="string" required>ISO 8601 datetime string.</ResponseField>
+<ResponseField name="challengeNumber" type="number" required>Sequential challenge number.</ResponseField>
+<ResponseField name="title" type="string" required>Challenge title.</ResponseField>
+
+### GET /daily-coding-challenge/all
+
+Returns a summary list of all published daily coding challenges (up to and including today).
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/daily-coding-challenge/all
+```
+
+</CodeGroup>
+
+**Response (200)**: Same array shape as `GET /daily-coding-challenge/month/:month`.
+
+### GET /daily-coding-challenge/newest
+
+Returns the date of the most recently published daily coding challenge.
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/daily-coding-challenge/newest
+```
+
+</CodeGroup>
+
+**Response (200)**
+
+<ResponseField name="date" type="string" required>
+  ISO 8601 datetime string for the most recent challenge.
+</ResponseField>
+
+---
+
+## Certificates (Public)
+
+### GET /certificate/showCert/:username/:certSlug
+
+Returns data needed to render a user's certificate. Used to display shareable certificate pages.
+
+<CodeGroup>
+
+```bash cURL
+curl https://www.freecodecamp.org/api/certificate/showCert/johndoe/responsive-web-design
+```
+
+</CodeGroup>
+
+**Path parameters**
+
+<ParamField path="username" type="string" required>
+  The username of the certificate holder.
+</ParamField>
+
+<ParamField path="certSlug" type="string" required>
+  The certificate identifier slug (e.g. `responsive-web-design`, `javascript-algorithms-and-data-structures`).
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="certSlug" type="string" required>
+  The certificate slug from the request.
+</ResponseField>
+
+<ResponseField name="certTitle" type="string" required>
+  The full human-readable title of the certification.
+</ResponseField>
+
+<ResponseField name="username" type="string" required>
+  The certificate holder's username.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The certificate holder's display name. Omitted if the user has set their name to private.
+</ResponseField>
+
+<ResponseField name="date" type="number" required>
+  Unix timestamp (milliseconds) when the certification was completed.
+</ResponseField>
+
+<ResponseField name="completionTime" type="number" required>
+  Approximate hours to complete the certification curriculum.
+</ResponseField>
+
+The endpoint also returns a `messages` array instead of the above fields in error cases (e.g. user not found, profile locked, certificate not earned, honesty policy not accepted). Each message object contains `type`, `message`, and optionally `variables`.
+
+---
+
+## Challenge (Protected)
+
+All challenge submission endpoints require a valid session cookie and `csrf-token` header.
+
+### POST /modern-challenge-completed
+
+Submits a completed coding challenge (standard interactive challenges in the curriculum).
+
+<Warning>
+  Protected endpoint — requires session cookie and `csrf-token` header.
+</Warning>
+
+**Request body**
+
+<ParamField body="id" type="string" required>
+  The challenge ObjectId (24-character hex string).
+</ParamField>
+
+<ParamField body="challengeType" type="number" required>
+  The numeric challenge type identifier.
+</ParamField>
+
+<ParamField body="files" type="array">
+  Code files submitted with the challenge. Each file object contains:
+  - `contents` (string) — file content
+  - `key` (string) — file key identifier
+  - `ext` (string) — file extension
+  - `name` (string) — file name
+  - `history` (string[]) — history of file names
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="alreadyCompleted" type="boolean" required>
+  Whether the user had already completed this challenge before this submission.
+</ResponseField>
+
+<ResponseField name="points" type="number" required>
+  The user's total points after this submission.
+</ResponseField>
+
+<ResponseField name="completedDate" type="number" required>
+  Unix timestamp (milliseconds) of completion.
+</ResponseField>
+
+<ResponseField name="savedChallenges" type="array" required>
+  The user's current list of saved challenges after the submission.
+</ResponseField>
+
+### POST /encoded/modern-challenge-completed
+
+Same as `POST /modern-challenge-completed` but accepts base64-encoded file contents. Used by the freeCodeCamp web client in certain environments.
+
+### POST /backend-challenge-completed
+
+Submits a completed back-end challenge.
+
+<Warning>
+  Protected endpoint — requires session cookie and `csrf-token` header.
+</Warning>
+
+**Request body**
+
+<ParamField body="id" type="string" required>
+  The challenge ObjectId.
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="alreadyCompleted" type="boolean" required>
+  Whether the challenge was already completed.
+</ResponseField>
+
+<ResponseField name="points" type="number" required>
+  Total points after submission.
+</ResponseField>
+
+<ResponseField name="completedDate" type="number" required>
+  Unix timestamp of completion.
+</ResponseField>
+
+### POST /project-completed
+
+Submits a completed certification project (e.g. a project with a solution URL).
+
+<Warning>
+  Protected endpoint — requires session cookie and `csrf-token` header.
+</Warning>
+
+**Request body**
+
+<ParamField body="id" type="string" required>
+  The challenge ObjectId.
+</ParamField>
+
+<ParamField body="challengeType" type="number" required>
+  The numeric challenge type.
+</ParamField>
+
+<ParamField body="solution" type="string">
+  URL of the submitted solution (required for most project types).
+</ParamField>
+
+<ParamField body="githubLink" type="string">
+  GitHub repository URL (required for back-end projects).
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="alreadyCompleted" type="boolean" required>
+  Whether the project was already submitted.
+</ResponseField>
+
+<ResponseField name="completedDate" type="number" required>
+  Unix timestamp of submission.
+</ResponseField>
+
+<ResponseField name="points" type="number" required>
+  Total points after submission.
+</ResponseField>
+
+### POST /daily-coding-challenge-completed
+
+Submits a completed daily coding challenge.
+
+<Warning>
+  Protected endpoint — requires session cookie and `csrf-token` header.
+</Warning>
+
+**Request body**
+
+<ParamField body="id" type="string" required>
+  The daily coding challenge ObjectId.
+</ParamField>
+
+<ParamField body="language" type="string" required>
+  The language used for the submission. One of: `"javascript"`, `"python"`.
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="alreadyCompleted" type="boolean" required>
+  Whether the challenge was already completed in any language.
+</ResponseField>
+
+<ResponseField name="points" type="number" required>
+  Total points after submission.
+</ResponseField>
+
+<ResponseField name="completedDate" type="number" required>
+  Unix timestamp of completion.
+</ResponseField>
+
+<ResponseField name="completedDailyCodingChallenges" type="array" required>
+  Updated list of all daily coding challenges completed by this user. Each entry has `id`, `completedDate`, and `languages` (array of language strings).
+</ResponseField>
+
+### POST /save-challenge
+
+Saves in-progress challenge code without submitting.
+
+<Warning>
+  Protected endpoint — requires session cookie and `csrf-token` header. Only challenges of a saveable type can be saved.
+</Warning>
+
+**Request body**
+
+<ParamField body="id" type="string" required>
+  The challenge ObjectId.
+</ParamField>
+
+<ParamField body="files" type="array" required>
+  Code files to save. Each file has `contents`, `key`, `ext`, `name`, and `history` fields.
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="savedChallenges" type="array" required>
+  The user's updated list of saved challenges.
+</ResponseField>
+
+### GET /exam/:id
+
+Retrieves a randomized exam for the authenticated user. The user must have completed all prerequisite challenges.
+
+<Warning>
+  Protected endpoint — requires session cookie.
+</Warning>
+
+**Path parameters**
+
+<ParamField path="id" type="string" required>
+  The exam ObjectId.
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="generatedExam" type="array" required>
+  A randomized set of exam questions.
+</ResponseField>
+
+---
+
+## Certificate (Protected)
+
+### PUT /certificate/verify
+
+Claims a certification for the authenticated user. The user must have completed all required challenges for the certification and must have a name set on their profile.
+
+<Warning>
+  Protected endpoint — requires session cookie and `csrf-token` header.
+</Warning>
+
+**Request body**
+
+<ParamField body="certSlug" type="string" required>
+  The slug of the certification to claim (e.g. `"responsive-web-design"`).
+</ParamField>
+
+**Response (200)**
+
+<ResponseField name="response" type="object" required>
+  <Expandable title="properties">
+    <ResponseField name="type" type="string" required>Result type: `"success"`, `"info"`, or `"danger"`.</ResponseField>
+    <ResponseField name="message" type="string" required>A message key describing the result.</ResponseField>
+    <ResponseField name="variables" type="object">Interpolation variables for the message.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="isCertMap" type="object" required>
+  A map of all certification flags (e.g. `isRespWebDesignCertV9`) to booleans reflecting the user's current certification status.
+</ResponseField>
+
+<ResponseField name="completedChallenges" type="array" required>
+  The user's updated list of completed challenges after the claim.
+</ResponseField>
+
+---
+
+## Settings (Protected)
+
+All settings endpoints require a valid session cookie and `csrf-token` header. On success they return `{ type: "success", message: "<key>" }`. On failure they return `{ type: "danger", message: "flash.wrong-updating" }`.
+
+### GET /user/get-session-user
+
+Returns the full session user object for the currently authenticated user. If not authenticated, returns `{ user: {}, result: "" }`.
+
+<Info>
+  This endpoint does not require a `csrf-token` header — it is a GET request.
+</Info>
+
+### PUT /update-my-about
+
+Updates the user's about section.
+
+<ParamField body="name" type="string">Display name.</ParamField>
+<ParamField body="about" type="string">Bio text.</ParamField>
+<ParamField body="location" type="string">Location string.</ParamField>
+<ParamField body="picture" type="string">Avatar URL (must use `http://` or `https://` and have a common image extension).</ParamField>
+
+### PUT /update-my-theme
+
+Updates the user's UI theme.
+
+<ParamField body="theme" type="string" required>
+  One of `"default"` or `"night"`.
+</ParamField>
+
+### PUT /update-my-username
+
+Updates the user's username.
+
+<ParamField body="username" type="string" required>
+  The new username. Must be valid, not already taken, and not restricted.
+</ParamField>
+
+### PUT /update-my-email
+
+Initiates an email change. Sends a confirmation link to the new email address. The change is only applied after the user clicks the confirmation link.
+
+<ParamField body="email" type="string" required>
+  The new email address.
+</ParamField>
+
+### PUT /update-my-socials
+
+Updates social profile links.
+
+<ParamField body="twitter" type="string">Twitter/X profile URL (must be `twitter.com` or `x.com`).</ParamField>
+<ParamField body="bluesky" type="string">Bluesky profile URL (must be `bsky.app`).</ParamField>
+<ParamField body="githubProfile" type="string">GitHub profile URL (must be `github.com`).</ParamField>
+<ParamField body="linkedin" type="string">LinkedIn profile URL (must be `linkedin.com`).</ParamField>
+<ParamField body="website" type="string">Personal website URL.</ParamField>
+
+### PUT /update-my-profileui
+
+Updates the user's privacy settings (which profile sections are publicly visible).
+
+<ParamField body="profileUI" type="object" required>
+  Object with boolean privacy flags:
+  - `isLocked` — lock the entire profile
+  - `showAbout` — show bio and join date
+  - `showCerts` — show certifications
+  - `showDonation` — show donor status
+  - `showHeatMap` — show activity heatmap
+  - `showLocation` — show location
+  - `showName` — show display name
+  - `showPoints` — show points
+  - `showPortfolio` — show portfolio
+  - `showExperience` — show work experience
+  - `showTimeLine` — show completed challenges timeline
+</ParamField>
+
+### PUT /update-my-keyboard-shortcuts
+
+Enables or disables keyboard shortcuts in the code editor.
+
+<ParamField body="keyboardShortcuts" type="boolean" required>
+  `true` to enable keyboard shortcuts, `false` to disable.
+</ParamField>
+
+### PUT /update-my-quincy-email
+
+Subscribes or unsubscribes from Quincy's weekly email.
+
+<ParamField body="sendQuincyEmail" type="boolean" required>
+  `true` to subscribe, `false` to unsubscribe.
+</ParamField>
+
+### PUT /update-my-honesty
+
+Accepts the academic honesty policy.
+
+<ParamField body="isHonest" type="boolean" required>
+  Must be `true` to accept the policy.
+</ParamField>
+
+### PUT /update-my-portfolio
+
+Updates the user's portfolio items.
+
+<ParamField body="portfolio" type="array" required>
+  Array of portfolio item objects. Each item has: `id`, `title`, `url`, `description`, and `image` (all strings).
+</ParamField>
+
+### PUT /update-my-experience
+
+Updates the user's work experience entries.
+
+<ParamField body="experience" type="array" required>
+  Array of work experience objects.
+</ParamField>
+
+### PUT /update-privacy-terms
+
+Accepts the privacy terms and optionally subscribes to Quincy's email.
+
+<ParamField body="quincyEmails" type="boolean" required>
+  Whether to subscribe to Quincy's weekly email.
+</ParamField>
+
+---
+
+## User account (Protected)
+
+### POST /account/delete
+
+Deletes the authenticated user's account. This action is irreversible.
+
+<Warning>
+  This permanently deletes the account and all associated data, including tokens, Microsoft username links, and surveys.
+</Warning>
+
+### DELETE /users/:userId
+
+Alternative account deletion endpoint. The `:userId` in the path must match the authenticated user's ID.
+
+<ParamField path="userId" type="string" required>
+  Must match the authenticated user's own ID.
+</ParamField>
+
+### POST /account/reset-progress
+
+Resets all learning progress for the authenticated user. This action is irreversible.
+
+<Warning>
+  This permanently clears all completed challenges, progress timestamps, tokens, and linked Microsoft usernames.
+</Warning>
+
+### POST /user/user-token
+
+Generates a new user token (used for CodeRoad integrations). Invalidates any existing token.
+
+**Response (200)**
+
+<ResponseField name="userToken" type="string" required>
+  The encoded user token string.
+</ResponseField>
+
+### DELETE /user/user-token
+
+Deletes the authenticated user's current user token.
+
+**Response (200)**
+
+<ResponseField name="userToken" type="null" required>
+  Always `null` on success.
+</ResponseField>
+
+### POST /user/report-user
+
+Reports another user for abuse.
+
+<ParamField body="username" type="string" required>
+  The username of the user being reported.
+</ParamField>
+
+<ParamField body="reportDescription" type="string" required>
+  Description of the abuse. HTML tags are stripped server-side.
+</ParamField>

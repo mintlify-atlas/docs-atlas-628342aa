@@ -1,0 +1,103 @@
+{
+  "projectType": "saas",
+  "projectName": "freeCodeCamp",
+  "projectDescription": "An open-source, full-stack learning platform offering free, self-paced coding certifications, interactive challenges, and a global community for aspiring developers.",
+  "theme": "almond",
+  "primaryColor": "#0d0d24",
+  "lightColor": "#848490",
+  "darkColor": "#c7c7cc",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Learn",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "how-it-works",
+              "account-setup"
+            ]
+          },
+          {
+            "group": "Curriculum",
+            "pages": [
+              "curriculum/overview",
+              "curriculum/certifications",
+              "curriculum/challenge-types",
+              "curriculum/language-certifications"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/daily-coding-challenges",
+              "features/exam-environment",
+              "features/profile-and-portfolio",
+              "features/settings"
+            ]
+          },
+          {
+            "group": "Community",
+            "pages": [
+              "community/forum",
+              "community/discord",
+              "community/donate"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contribute",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/overview",
+              "contributing/local-setup",
+              "contributing/codebase-structure"
+            ]
+          },
+          {
+            "group": "Curriculum Authoring",
+            "pages": [
+              "contributing/curriculum/challenge-format",
+              "contributing/curriculum/creating-challenges",
+              "contributing/curriculum/translations"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/endpoints"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Thousands of interactive coding challenges covering HTML, CSS, JavaScript, Python, SQL, and more",
+    "Free, verifiable developer certifications including Responsive Web Design, JavaScript, Front-End Libraries, Python, Relational Databases, and Back-End Development",
+    "Language certifications for English, Spanish, and Chinese at internationally recognized proficiency levels",
+    "Daily coding challenges in JavaScript and Python to build consistent practice habits",
+    "Proctored exam environment for earning certifications",
+    "Public developer portfolio and profile with contribution heatmap",
+    "Full internationalization support with i18n curriculum translations",
+    "Open-source codebase built with React (Gatsby), Fastify API, MongoDB via Prisma, and TypeScript"
+  ],
+  "publicApiSurface": [
+    "GET /api/status — platform health check",
+    "POST /api/auth — GitHub OAuth2 and email magic link authentication",
+    "GET /api/user/:username — public user profile",
+    "POST /api/challenge/coderoad-challenge-completed — mark a CodeRoad challenge complete",
+    "POST /api/challenge — submit a challenge solution",
+    "GET /api/certificate/:username/:certTitle — fetch a user certificate",
+    "POST /api/donate/charge-stripe — process a Stripe donation",
+    "POST /api/account/settings — update user settings",
+    "POST /api/account/email-subscription — manage email subscription",
+    "GET /api/daily-coding-challenge — fetch today's daily coding challenge"
+  ]
+}

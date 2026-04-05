@@ -1,0 +1,89 @@
+---
+title: "Authentication"
+description: "How authentication works in the freeCodeCamp API — email magic links, GitHub OAuth, and session cookies."
+---
+
+The freeCodeCamp API uses session-based authentication. There are two ways to log in, both of which result in a session cookie being set on your browser.
+
+<Note>
+  The API does not have a public API key system. It is designed for use by the freeCodeCamp web client. Third-party access to protected endpoints is not supported.
+</Note>
+
+## Login methods
+
+### Email magic link
+
+The email magic link flow lets you sign in without a password.
+
+<Steps>
+  <Step title="Enter your email">
+    On the freeCodeCamp sign-in page, enter your email address and submit the form.
+  </Step>
+  <Step title="Check your email">
+    A sign-in link is sent to your inbox. The link is valid for a limited time and can only be used once.
+  </Step>
+  <Step title="Click the link">
+    Clicking the link authenticates you and redirects you back to freeCodeCamp. The API sets a session cookie in your browser.
+  </Step>
+</Steps>
+
+### GitHub OAuth
+
+<Steps>
+  <Step title="Click Sign in with GitHub">
+    Choose the GitHub option on the freeCodeCamp sign-in page.
+  </Step>
+  <Step title="Authorize the application">
+    GitHub prompts you to authorize freeCodeCamp to read your account information (primarily your verified email address).
+  </Step>
+  <Step title="Redirected and authenticated">
+    After authorization, you are redirected back to freeCodeCamp. The API sets a session cookie in your browser.
+  </Step>
+</Steps>
+
+## Session cookies
+
+After a successful login, the API sets a session cookie that authenticates subsequent requests. This cookie:
+
+- Contains a signed JWT identifying your session
+- Is scoped to the freeCodeCamp domain
+- Expires after a period of inactivity, requiring you to log in again
+
+The web client sends this cookie automatically with every request. If the cookie is missing or expired, protected endpoints will return an authentication error.
+
+## CSRF protection
+
+All state-changing requests (`POST`, `PUT`, `DELETE`) to protected endpoints require CSRF protection. You must supply:
+
+| What | How |
+|---|---|
+| `csrf_token` cookie | Set automatically by the server after login |
+| `csrf-token` request header | Must match the value of the `csrf_token` cookie |
+
+Requests to mutate state that are missing a valid CSRF token are rejected.
+
+```bash
+curl --request PUT \
+  --url https://www.freecodecamp.org/api/update-my-theme \
+  --header "Content-Type: application/json" \
+  --header "csrf-token: <your-csrf-token>" \
+  --cookie "jwt_access_token=<your-session-cookie>; csrf_token=<your-csrf-token>" \
+  --data '{"theme": "night"}'
+```
+
+## Sign out
+
+To end a session, send a `POST` request to the sign-out endpoint:
+
+```bash
+curl --request POST \
+  --url https://www.freecodecamp.org/api/signout \
+  --header "csrf-token: <your-csrf-token>" \
+  --cookie "jwt_access_token=<your-session-cookie>; csrf_token=<your-csrf-token>"
+```
+
+The API clears your session cookies on a successful sign-out.
+
+<Warning>
+  Session cookies expire automatically. If you receive a `401` or are redirected to the sign-in page, your session has expired and you must log in again.
+</Warning>

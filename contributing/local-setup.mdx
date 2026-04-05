@@ -1,0 +1,151 @@
+---
+title: "Local development setup"
+description: "Set up freeCodeCamp locally for development — frontend, API, and curriculum."
+---
+
+This guide walks you through running the full freeCodeCamp stack on your own machine, including the Gatsby client, Fastify API, and curriculum build.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+| Tool | Required version | Notes |
+|------|-----------------|-------|
+| Node.js | `>= 24` | Pinned to `24` in `.nvmrc`. Use [nvm](https://github.com/nvm-sh/nvm) to manage versions. |
+| pnpm | `>= 10` | The repo uses pnpm workspaces. Install with `npm i -g pnpm`. |
+| MongoDB | Any recent version | Run locally or use [MongoDB Atlas](https://www.mongodb.com/atlas). |
+| Git | Any recent version | Required to fork and clone the repo. |
+
+<Tip>
+  The repo ships with a DevContainer configuration in `.devcontainer/`. If you use VS Code with the Dev Containers extension or GitHub Codespaces, the environment is pre-configured for you — no manual setup required.
+</Tip>
+
+## Getting up and running
+
+<Steps>
+  <Step title="Fork the repository">
+    Go to [github.com/freeCodeCamp/freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp) and click **Fork** to create your own copy.
+  </Step>
+
+  <Step title="Clone your fork">
+    ```bash
+    git clone https://github.com/YOUR_USERNAME/freeCodeCamp.git
+    cd freeCodeCamp
+    ```
+
+    Replace `YOUR_USERNAME` with your GitHub username.
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    pnpm install
+    ```
+
+    This installs dependencies for all packages in the monorepo via pnpm workspaces.
+  </Step>
+
+  <Step title="Configure environment variables">
+    Copy the sample environment file and fill in the required values:
+
+    ```bash
+    cp sample.env .env
+    ```
+
+    Key variables to configure for local development:
+
+    ```bash
+    # MongoDB connection string
+    MONGOHQ_URL=mongodb://127.0.0.1:27017/freecodecamp?directConnection=true
+
+    # Auth0 credentials (required for login)
+    AUTH0_CLIENT_ID=client_id_from_auth0_dashboard
+    AUTH0_CLIENT_SECRET=client_secret_from_auth0_dashboard
+    AUTH0_DOMAIN=example.auth0.com
+
+    # Session and JWT secrets
+    SESSION_SECRET=a_thirty_two_plus_character_session_secret
+    JWT_SECRET=a_jwt_secret
+
+    # Application URLs
+    HOME_LOCATION=http://localhost:8000
+    API_LOCATION=http://localhost:3000
+    ```
+
+    <Warning>
+      Never commit your `.env` file. It is listed in `.gitignore`, but double-check before pushing. It contains secrets including JWT keys, OAuth credentials, and payment provider keys.
+    </Warning>
+  </Step>
+
+  <Step title="Start the development servers">
+    ```bash
+    pnpm run develop
+    ```
+
+    This uses Turborepo to run the client and API together. Once ready:
+
+    - **Client** (Gatsby): [http://localhost:8000](http://localhost:8000)
+    - **API** (Fastify): [http://localhost:3000](http://localhost:3000)
+  </Step>
+</Steps>
+
+## Running individual services
+
+If you only need to work on one part of the stack, you can start services independently:
+
+<Tabs>
+  <Tab title="Client only">
+    ```bash
+    pnpm run develop:client
+    ```
+
+    Starts the Gatsby development server on port `8000`.
+  </Tab>
+  <Tab title="API only">
+    ```bash
+    pnpm run develop:api
+    ```
+
+    Starts the Fastify API server on port `3000`.
+  </Tab>
+</Tabs>
+
+## Seeding the database
+
+For local development you will want to seed the database with demo user data:
+
+```bash
+# Seed a basic demo user
+pnpm run seed
+
+# Seed a demo user with all certifications earned
+pnpm run seed:certified-user
+```
+
+The `preseed` hook runs `turbo setup` automatically before seeding to ensure the curriculum is built.
+
+## Running tests
+
+```bash
+# Run all workspace tests
+pnpm test
+
+# Run only client tests
+pnpm run test-client
+
+# Run only API tests
+pnpm run test-api
+
+# Run curriculum content tests
+pnpm run test-curriculum-content
+```
+
+Unit tests use [Vitest](https://vitest.dev). End-to-end tests use [Playwright](https://playwright.dev) and live in the `e2e/` package.
+
+## Using Docker
+
+The repo includes Docker Compose files for running services in containers:
+
+- `docker/docker-compose.yml` — standard local setup
+- `docker/docker-compose.e2e.yml` — full stack for end-to-end test runs
+
+These are useful if you prefer not to install MongoDB locally, or want an isolated environment that matches CI more closely.

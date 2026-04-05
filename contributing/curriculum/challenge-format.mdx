@@ -1,0 +1,190 @@
+---
+title: "Challenge format"
+description: "The structure and format of freeCodeCamp curriculum challenges."
+---
+
+Curriculum challenges are Markdown files (`.md`) with YAML frontmatter. They live in `curriculum/challenges/english/blocks/`, organized into block directories named with a kebab-case dashed name (e.g. `learn-html-by-building-a-cat-photo-app/`).
+
+## Frontmatter fields
+
+Every challenge file begins with a YAML frontmatter block delimited by `---`. The required and optional fields are described below.
+
+### Always required
+
+| Field           | Type   | Description                                                                                  |
+| --------------- | ------ | -------------------------------------------------------------------------------------------- |
+| `id`            | string | Unique BSON ObjectId. **Never write this by hand** — use the helper scripts to generate it. |
+| `title`         | string | Human-readable title shown to the learner (e.g. `Step 1`, `Use the Array.map() Method`).    |
+| `challengeType` | number | Numeric code that controls how the challenge is rendered and validated (see table below).    |
+| `dashedName`    | string | URL-safe kebab-case identifier that matches the block/challenge slug.                        |
+
+### Conditionally required
+
+| Field       | Type   | When required                                          |
+| ----------- | ------ | ------------------------------------------------------ |
+| `videoId`   | string | `challengeType: 11` (video challenges)                 |
+| `url`       | string | `challengeType: 14` (CodeAlly practice) or `15` (cert)|
+| `msTrophyId`| string | `challengeType: 9` (Microsoft Trophy)                  |
+
+### Optional
+
+| Field      | Type   | Description                                                   |
+| ---------- | ------ | ------------------------------------------------------------- |
+| `demoType` | string | `"onClick"` or `"onLoad"` — controls when the preview renders |
+| `notes`    | string | Internal notes for curriculum maintainers, not shown to users |
+
+### Challenge type codes
+
+<AccordionGroup>
+  <Accordion title="Step-based challenges (0)">
+    The most common type. The learner edits code in an editor and tests run against the DOM or the code string. Used in projects like "Learn HTML by Building a Cat Photo App".
+  </Accordion>
+  <Accordion title="Video challenge (11)">
+    Embeds a YouTube or Bilibili video. Requires `videoId` and at least one question in the `--questions--` section.
+  </Accordion>
+  <Accordion title="Multiple choice (8)">
+    A single multiple-choice question rendered as a quiz card. Requires a `--question--` section.
+  </Accordion>
+  <Accordion title="Fill in the blank (19)">
+    The learner fills gaps in a sentence. Requires a `--fill-in-the-blank--` section.
+  </Accordion>
+  <Accordion title="Quiz (20)">
+    A block-level quiz containing 10 or 20 multiple-choice questions. Scaffolded by `pnpm run create-new-quiz`.
+  </Accordion>
+  <Accordion title="Project / certification challenges (1, 3, 4, 5)">
+    Challenge types used for front-end projects, back-end projects, and certifications. Learners submit a URL rather than editing code inline.
+  </Accordion>
+  <Accordion title="Python project (12)">
+    Launches a CodeAlly container. Requires `url` and `instructions` fields.
+  </Accordion>
+</AccordionGroup>
+
+## File body sections
+
+After the frontmatter, challenge content is divided into named sections using `# --section-name--` headings.
+
+### `--description--`
+
+Explains the concept the learner needs to understand. Written in plain Markdown and rendered above the code editor. For step-based challenges this field can be empty (the step itself is the instruction).
+
+### `--instructions--`
+
+Required for project-type challenges (`challengeType: 12`, `15`). Tells the learner what to build.
+
+### `--hints--`
+
+One or more hint blocks. Each hint has a prose description followed by a fenced JavaScript code block containing the test assertion.
+
+```markdown
+# --hints--
+
+Your `h1` element should contain the text `CatPhotoApp`.
+
+```js
+assert(document.querySelector('h1').innerText.toLowerCase() === 'catphotoapp');
+```
+```
+
+Tests are executed against the learner's submitted code. The `assert` helper and the `code` string variable are available in the test environment.
+
+### `--seed--`
+
+The initial code shown in the editor when the challenge loads.
+
+```markdown
+# --seed--
+
+## --seed-contents--
+
+```html
+<html>
+  <body>
+--fcc-editable-region--
+    <h1>Hello World</h1>
+--fcc-editable-region--
+  </body>
+</html>
+```
+```
+
+The `--fcc-editable-region--` markers define the portion of the seed that the learner can modify. Code outside those markers is read-only.
+
+### `--solutions--`
+
+One or more working solutions used by the automated test suite to verify that the hints are valid. At least one solution is required.
+
+### `--question--` / `--questions--`
+
+For video and multiple-choice challenges. Contains the question text, answer options, and the index of the correct answer (1-based).
+
+## Complete minimal example
+
+<CodeGroup>
+
+```markdown step-1.md (step-based)
+---
+id: 5dc174fcf86c76b9248c6eb2
+title: Step 1
+challengeType: 0
+dashedName: step-1
+demoType: onLoad
+---
+
+# --description--
+
+HTML elements have opening tags like `<h1>` and closing tags like `</h1>`.
+
+Change the text of the `h1` element below from `Hello World` to `CatPhotoApp`.
+
+# --hints--
+
+Your `h1` element should contain the text `CatPhotoApp`.
+
+```js
+assert(document.querySelector('h1').innerText.toLowerCase() === 'catphotoapp');
+```
+
+# --seed--
+
+## --seed-contents--
+
+```html
+<html>
+  <body>
+--fcc-editable-region--
+    <h1>Hello World</h1>
+--fcc-editable-region--
+  </body>
+</html>
+```
+```
+
+</CodeGroup>
+
+## Block structure
+
+Each block is a directory inside `curriculum/challenges/english/blocks/`. A block contains:
+
+```
+learn-html-by-building-a-cat-photo-app/
+├── 5dc174fcf86c76b9248c6eb2.md   ← challenge files named by BSON id
+├── 5dc1798ff86c76b9248c6eb3.md
+└── ...
+```
+
+The ordering and metadata for the challenges in a block are stored in a `_meta/` directory at the block level, managed by the build system. Do not edit meta files by hand — use the helper scripts.
+
+<Warning>
+  Never create a challenge ID manually. IDs are BSON ObjectIds and must be unique across the entire curriculum. Use `pnpm run create-new-project` or the other helper scripts to generate them. See [Creating challenges](/contributing/curriculum/creating-challenges) for details.
+</Warning>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Creating challenges" href="/contributing/curriculum/creating-challenges">
+    Step-by-step guide to scaffolding and submitting a new challenge.
+  </Card>
+  <Card title="Translations" href="/contributing/curriculum/translations">
+    How challenge content is translated into other languages.
+  </Card>
+</CardGroup>

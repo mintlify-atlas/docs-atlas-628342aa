@@ -1,0 +1,210 @@
+---
+title: "Codebase structure"
+description: "An overview of the freeCodeCamp monorepo — how the code is organized and what each package does."
+---
+
+The freeCodeCamp repository is a monorepo managed with **pnpm workspaces** and **Turborepo**. Turborepo handles incremental builds, task pipelines, and remote caching. pnpm workspaces link the packages together so they can share dependencies and types.
+
+```
+freeCodeCamp/
+├── api/                         # Fastify REST API
+├── client/                      # Gatsby frontend
+├── curriculum/                  # All challenge content
+├── e2e/                         # Playwright end-to-end tests
+├── packages/
+│   ├── challenge-builder/       # Shared challenge UI component
+│   ├── challenge-linter/        # Challenge validation tooling
+│   ├── eslint-config/           # Shared ESLint configuration
+│   └── shared/                  # Shared types and utilities
+├── tools/
+│   ├── challenge-editor/        # In-browser challenge editor
+│   ├── challenge-helper-scripts/# CLI scripts for challenge authoring
+│   ├── challenge-parser/        # MDX/YAML challenge parser
+│   ├── client-plugins/          # Gatsby build plugins
+│   ├── daily-challenges/        # Daily challenge tooling
+│   └── scripts/                 # Seed scripts and developer utilities
+├── docker/                      # Docker Compose configs
+├── .devcontainer/               # VS Code DevContainer config
+├── .github/                     # GitHub Actions workflows and templates
+├── turbo.json                   # Turborepo task pipeline config
+└── pnpm-workspace.yaml          # Workspace package definitions
+```
+
+## Top-level packages
+
+<AccordionGroup>
+  <Accordion title="api/ — Fastify REST API" icon="server">
+    The backend API server that handles all learner data, authentication, progress tracking, and payments.
+
+    | Detail | Value |
+    |--------|-------|
+    | Framework | [Fastify 5](https://fastify.dev) |
+    | Language | TypeScript |
+    | ORM | [Prisma](https://www.prisma.io) (MongoDB) |
+    | Auth | Auth0 (OAuth 2.0), JWT |
+    | Payments | Stripe, PayPal |
+    | Tests | Vitest |
+
+    Key directories inside `api/src/`:
+    - `routes/` — all HTTP route handlers (public and protected)
+    - `plugins/` — Fastify plugins (auth, CSRF, CORS, cookies, mailer, etc.)
+    - `schemas/` — TypeBox/AJV schema definitions shared across routes
+  </Accordion>
+
+  <Accordion title="client/ — Gatsby frontend" icon="browser">
+    The React-based frontend that powers [freeCodeCamp.org](https://www.freecodecamp.org). It is a statically generated site with client-side dynamic features.
+
+    | Detail | Value |
+    |--------|-------|
+    | Framework | [Gatsby 5](https://www.gatsbyjs.com) |
+    | UI library | React 18 |
+    | State management | Redux Toolkit + Redux-Saga |
+    | Styling | Tailwind CSS |
+    | Language | TypeScript |
+    | Tests | Vitest |
+
+    Key directories inside `client/src/`:
+    - `pages/` — Gatsby page components
+    - `templates/` — challenge and curriculum page templates
+    - `redux/` — Redux store, reducers, and sagas
+    - `components/` — shared UI components
+  </Accordion>
+
+  <Accordion title="curriculum/ — Challenge content" icon="book-open">
+    All of the interactive learning content lives here. Challenges are written in MDX with YAML front matter and organized by certification and superblock.
+
+    ```
+    curriculum/
+    └── challenges/
+        └── english/
+            ├── blocks/          ← all challenge blocks (learn-*, lab-*, workshop-*, etc.)
+            └── certifications/  ← certification-level challenge metadata
+    ```
+
+    Each challenge file contains the challenge description, seed code, tests, and solution code. The curriculum package generates a `curriculum.json` file during the build that the client and API consume.
+
+    See [Challenge format](/contributing/curriculum/challenge-format) for the full file format reference.
+  </Accordion>
+
+  <Accordion title="e2e/ — Playwright end-to-end tests" icon="test-tube">
+    End-to-end tests for critical user flows — sign in, completing challenges, claiming certifications, and donation flows.
+
+    | Detail | Value |
+    |--------|-------|
+    | Test runner | [Playwright](https://playwright.dev) |
+    | Language | TypeScript |
+
+    Run with:
+
+    ```bash
+    pnpm run playwright:run
+    ```
+
+    Install browser binaries first with:
+
+    ```bash
+    pnpm run playwright:install-build-tools
+    ```
+  </Accordion>
+
+  <Accordion title="packages/challenge-builder/ — Shared challenge UI" icon="puzzle-piece">
+    A shared React component library that renders interactive coding challenges — including the code editor, test output panel, and challenge description. Used by both the client and the challenge editor tool.
+  </Accordion>
+
+  <Accordion title="packages/challenge-linter/ — Challenge validation" icon="shield-check">
+    Tooling that validates challenge files against the expected schema and content rules. Runs as part of CI to catch malformed challenges before they reach production.
+  </Accordion>
+
+  <Accordion title="packages/shared/ — Shared types and utilities" icon="share-nodes">
+    TypeScript types, constants, and utility functions shared across the `api/`, `client/`, and other packages. Keeping shared logic here avoids duplication and drift between packages.
+  </Accordion>
+
+  <Accordion title="packages/eslint-config/ — Shared ESLint config" icon="sliders">
+    The base ESLint configuration used by all packages in the monorepo. Individual packages extend this config as needed.
+  </Accordion>
+
+  <Accordion title="tools/ — Developer tooling" icon="wrench">
+    A collection of scripts and applications that support curriculum authoring and development:
+
+    - **`challenge-editor/`** — An in-browser editor for authoring and previewing challenges. Start with `pnpm run challenge-editor`.
+    - **`challenge-helper-scripts/`** — CLI scripts for creating new challenges, quizzes, and language blocks.
+    - **`challenge-parser/`** — Parses MDX/YAML challenge files into the internal challenge object format.
+    - **`client-plugins/`** — Custom Gatsby build plugins.
+    - **`daily-challenges/`** — Tooling for the daily coding challenge feature.
+    - **`scripts/`** — Database seed scripts and other developer utilities.
+  </Accordion>
+</AccordionGroup>
+
+## Tech stack summary
+
+### Frontend
+
+| Technology | Role |
+|------------|------|
+| React 18 | UI component model |
+| Gatsby 5 | Static site generation and build pipeline |
+| Redux Toolkit | Global state management |
+| Redux-Saga | Async side effects (API calls, etc.) |
+| TypeScript | Type safety across the client |
+| Tailwind CSS | Utility-first styling |
+
+### Backend
+
+| Technology | Role |
+|------------|------|
+| Fastify 5 | HTTP server and routing |
+| TypeScript | Type safety across the API |
+| Prisma | Database ORM |
+| MongoDB | Primary database |
+| Auth0 / JWT | Authentication and session management |
+| Stripe | Donation payment processing |
+
+### Testing
+
+| Technology | Scope |
+|------------|-------|
+| Vitest | Unit and integration tests (client and API) |
+| Playwright | End-to-end browser tests |
+
+### CI/CD and tooling
+
+| Technology | Role |
+|------------|------|
+| GitHub Actions | CI pipelines (lint, test, build, deploy) |
+| Turborepo | Incremental monorepo builds and task caching |
+| pnpm workspaces | Package management and dependency linking |
+| Husky + lint-staged | Pre-commit hooks for lint and formatting |
+| Prettier | Code formatting |
+
+## Turborepo task pipeline
+
+The `turbo.json` at the root defines how tasks relate to each other:
+
+```json turbo.json
+{
+  "$schema": "https://v2-8-7.turborepo.dev/schema.json",
+  "tasks": {
+    "build":        { "dependsOn": ["setup"], "outputs": ["dist/**"] },
+    "develop":      { "dependsOn": ["setup"], "cache": false, "persistent": true },
+    "lint":         { "dependsOn": ["setup"] },
+    "setup":        { "dependsOn": ["^build"] },
+    "test":         { "dependsOn": ["setup"] },
+    "test-content": { "dependsOn": ["setup"] },
+    "type-check":   { "dependsOn": ["setup"] }
+  },
+  "remoteCache": { "signature": true }
+}
+```
+
+The `setup` task in each package runs after all upstream packages have been built (`^build`). This ensures the curriculum JSON and shared type declarations are available before the client or API starts. Turborepo caches task outputs so unchanged packages are not rebuilt on every run.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Local setup" icon="computer" href="/contributing/local-setup">
+    Get the stack running locally with step-by-step instructions.
+  </Card>
+  <Card title="Challenge format" icon="file-code" href="/contributing/curriculum/challenge-format">
+    Learn how curriculum challenges are structured in MDX and YAML.
+  </Card>
+</CardGroup>

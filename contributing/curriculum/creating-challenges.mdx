@@ -1,0 +1,193 @@
+---
+title: "Creating challenges"
+description: "How to create new curriculum challenges and add them to freeCodeCamp."
+---
+
+Before writing a single line of challenge content, make sure the work hasn't already been started by someone else and that the idea has community support.
+
+<Info>
+  Post your idea on the [freeCodeCamp forum](https://forum.freecodecamp.org) or open a GitHub issue before you start. This avoids duplicate effort and gives maintainers a chance to provide early feedback.
+</Info>
+
+## Workflow
+
+<Steps>
+  <Step title="Discuss on the forum or GitHub">
+    Open a thread or issue describing the challenge or project you want to add. Include the learning objective, the target superblock (e.g. `responsive-web-design`), and a rough outline.
+  </Step>
+
+  <Step title="Scaffold the challenge with a helper script">
+    freeCodeCamp provides interactive CLI scripts that generate the correct file structure, a valid BSON ObjectId, and the required `meta.json` entries automatically.
+
+    For a new step-based project (the most common type):
+
+    ```bash
+    pnpm run create-new-project
+    ```
+
+    For a new quiz block:
+
+    ```bash
+    pnpm run create-new-quiz
+    ```
+
+    Both scripts prompt you interactively for:
+    - The target superblock (certification)
+    - A kebab-case dashed name for the block
+    - A human-readable title
+    - A help category (`HTML-CSS`, `JavaScript`, `Python`, etc.)
+    - Placement within the superblock (order or chapter/module/position)
+
+    The script creates the block directory, writes the first challenge file with a generated ID, and updates the superblock structure JSON automatically.
+
+    <Warning>
+      Never create a challenge ID (BSON ObjectId) by hand. Always use the helper scripts. Duplicate or malformed IDs will cause build failures and test failures across the entire curriculum.
+    </Warning>
+  </Step>
+
+  <Step title="Write the challenge content">
+    Open the generated `.md` file and fill in the sections. Follow the [challenge format](/contributing/curriculum/challenge-format) reference for the exact structure of each section.
+
+    Key things to get right:
+    - `--description--`: one concept, explained clearly
+    - `--hints--`: one assertion per hint; the prose description should explain *why* the test exists, not just restate what the code does
+    - `--seed--`: the starting code with `--fcc-editable-region--` markers around the portion the learner should edit
+    - `--solutions--`: at least one complete, working solution
+
+    To add more steps after the first, run the helper script directly from the tools directory:
+
+    ```bash
+    cd tools/challenge-helper-scripts && tsx create-next-step.ts
+    ```
+
+    This inserts a new step file and updates the metadata order.
+  </Step>
+
+  <Step title="Write and validate tests">
+    Each `--hints--` block contains a JavaScript assertion that runs against the learner's code. The test environment exposes:
+
+    - `code` — the raw string of the learner's submitted code
+    - `document` — a DOM parsed from that code (for HTML challenges)
+
+    Use specific, descriptive assertions. Avoid `assert(true)` placeholders.
+
+    ```js
+    // good — specific and descriptive
+    assert.strictEqual(
+      document.querySelector('h1')?.innerText?.toLowerCase(),
+      'catphotoapp'
+    );
+
+    // avoid — too broad
+    assert(document.querySelector('h1'));
+    ```
+
+    Validate all challenge content in the repository with:
+
+    ```bash
+    pnpm run test-curriculum-content
+    ```
+
+    This runs the full curriculum linter and schema validator against every challenge file.
+  </Step>
+
+  <Step title="Test locally with the challenge editor">
+    Set up and launch the interactive challenge editor to preview your challenge exactly as a learner would see it:
+
+    ```bash
+    # First-time setup (only needed once)
+    pnpm run challenge-editor-setup
+
+    # Start the editor
+    pnpm run challenge-editor
+    ```
+
+    The editor loads at `http://localhost:8080`. Navigate to your block and step to verify the description, seed code, editable region, and tests all behave as expected.
+  </Step>
+
+  <Step title="Submit a pull request">
+    When your challenge passes all tests locally:
+
+    1. Commit your changes on a feature branch.
+    2. Push the branch to your fork of the repository.
+    3. Open a pull request against `main` on the freeCodeCamp repository.
+    4. Fill in the PR template, linking to the forum discussion or GitHub issue from step 1.
+
+    A curriculum maintainer will review the challenge content, tests, and pedagogical fit.
+  </Step>
+</Steps>
+
+## Naming conventions
+
+| Thing | Convention | Example |
+| --- | --- | --- |
+| Block directory | kebab-case | `learn-css-flexbox-by-building-a-photo-gallery` |
+| `dashedName` frontmatter | kebab-case, matches directory | `learn-css-flexbox-by-building-a-photo-gallery` |
+| Step `dashedName` | `step-N` | `step-1`, `step-42` |
+| Challenge file name | BSON ObjectId string | `5dc174fcf86c76b9248c6eb2.md` |
+
+Block names must be unique across the entire curriculum. The `create-new-project` script validates this automatically.
+
+## Tips for writing good challenges
+
+<AccordionGroup>
+  <Accordion title="One concept per challenge">
+    Each challenge should teach exactly one idea. If you find yourself writing "and also..." in the description, split the challenge into two. Learners move through steps quickly — keep each step focused.
+  </Accordion>
+
+  <Accordion title="Write descriptive test messages">
+    The prose text above each `--hints--` code block is what the learner reads when a test fails. Write it as a helpful error message, not a label.
+
+    ```markdown
+    # good
+    Your `img` element is missing an `alt` attribute. Screen readers use this to
+    describe images to users who cannot see them.
+
+    # avoid
+    Add an alt attribute.
+    ```
+  </Accordion>
+
+  <Accordion title="Keep instructions clear and concise">
+    Use the imperative mood ("Add a `target` attribute..."). Avoid passive constructions. Keep sentences short. If the learner needs background knowledge before they can act, put it in `--description--` and reserve `--instructions--` for the actual task.
+  </Accordion>
+
+  <Accordion title="Always provide at least one working solution">
+    Every challenge must have a `--solutions--` section with at least one complete solution that passes all hints. The CI pipeline runs your hints against your solutions — a missing or broken solution will block the PR.
+  </Accordion>
+
+  <Accordion title="Use the editable region markers correctly">
+    The `--fcc-editable-region--` markers in the seed define what the learner can change. Place them tightly around the code the learner is expected to write. Read-only context (surrounding HTML, boilerplate) should remain outside the markers.
+  </Accordion>
+</AccordionGroup>
+
+## Available helper scripts
+
+The `tools/challenge-helper-scripts/` directory contains a suite of TypeScript scripts for managing challenge files. Scripts available from the repository root via `pnpm run <script>`:
+
+| Script (root) | Purpose |
+| --- | --- |
+| `pnpm run create-new-project` | Scaffold a new step-based project block |
+| `pnpm run create-new-quiz` | Scaffold a new quiz block |
+| `pnpm run rename-challenges` | Rename challenge files after reordering |
+| `pnpm run test-curriculum-content` | Lint and validate all challenge files |
+
+Additional scripts in `tools/challenge-helper-scripts/` (run with `tsx <script>.ts`):
+
+| Script file | Purpose |
+| --- | --- |
+| `create-next-step.ts` | Add the next step to an existing project |
+| `delete-step.ts` | Remove a step and renumber the remaining steps |
+| `insert-step.ts` | Insert a step at a given position |
+| `create-language-block.ts` | Scaffold a new language certification block |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Challenge format" href="/contributing/curriculum/challenge-format">
+    Reference for every frontmatter field and body section.
+  </Card>
+  <Card title="Local setup" href="/contributing/local-setup">
+    Get the full development environment running before creating challenges.
+  </Card>
+</CardGroup>

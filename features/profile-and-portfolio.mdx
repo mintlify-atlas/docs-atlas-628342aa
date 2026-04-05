@@ -1,0 +1,116 @@
+---
+title: "Profile and portfolio"
+description: "Customize your freeCodeCamp public profile and showcase your certifications and projects."
+---
+
+Every freeCodeCamp account has a public profile at `freecodecamp.org/your-username`. Your profile is a living record of your learning — certifications, coding activity, portfolio projects, and work experience are all visible there.
+
+## What's on your profile
+
+<AccordionGroup>
+  <Accordion title="Coding activity heatmap" defaultOpen={true}>
+    A visual grid showing your coding activity over the past year, similar to GitHub's contribution graph. Each day you complete a challenge or earn progress, the corresponding square is filled in. The heatmap gives visitors a quick sense of how consistently you practice.
+  </Accordion>
+  <Accordion title="Earned certifications">
+    Every certification you earn is listed with a link to its verification page. These links are permanent — anyone with the URL can confirm that the certification is real and was awarded to your account. Employers and recruiters can verify your credentials directly without contacting freeCodeCamp.
+  </Accordion>
+  <Accordion title="Portfolio projects">
+    You can add up to several portfolio items, each with:
+    - **Title** — the name of the project
+    - **Description** — a short summary of what it does
+    - **URL** — a link to the live project or repository
+    - **Image** — a screenshot or preview image
+
+    Portfolio items are managed in [Settings](/features/settings).
+  </Accordion>
+  <Accordion title="Work experience">
+    Add past and current roles to your profile. Each entry includes:
+    - **Title** — your job title
+    - **Company** — the organization you worked for
+    - **Location** — optional, city or remote
+    - **Start date** and **end date** — or mark as current
+    - **Description** — a summary of your responsibilities
+
+    Work experience entries are managed in [Settings](/features/settings).
+  </Accordion>
+  <Accordion title="About section">
+    A short bio visible at the top of your profile. You can write anything you like here — your background, what you are learning, or what you are looking for.
+  </Accordion>
+  <Accordion title="Social links">
+    Link your external profiles so visitors can find you elsewhere:
+    - GitHub (`github.com`)
+    - LinkedIn (`linkedin.com`)
+    - Twitter/X (`twitter.com` or `x.com`)
+    - Bluesky (`bsky.app`)
+    - Personal website (any URL)
+  </Accordion>
+</AccordionGroup>
+
+## Privacy settings
+
+You control which sections of your profile are visible to the public. Each section can be toggled independently:
+
+| Setting | Controls |
+|---|---|
+| `showAbout` | Your bio and about text |
+| `showCerts` | Your earned certifications |
+| `showDonation` | Your donor badge (if applicable) |
+| `showHeatMap` | Your coding activity heatmap |
+| `showLocation` | Your location |
+| `showName` | Your display name |
+| `showPoints` | Your total points |
+| `showPortfolio` | Your portfolio projects |
+| `showExperience` | Your work experience entries |
+| `showTimeLine` | Your completed challenges timeline |
+
+You can also set your entire profile to private (`isLocked`), which hides all public content.
+
+To update these settings, go to **Settings → Privacy Settings** at [freecodecamp.org/settings](/features/settings).
+
+## Verifiable certifications
+
+Certifications on your profile each have a unique URL in the format:
+
+```
+freecodecamp.org/certification/your-username/certification-name
+```
+
+This URL is permanent and publicly accessible. Anyone — including employers — can visit it to confirm that the certification exists and belongs to your account, without needing to log in or contact freeCodeCamp.
+
+<Tip>
+  Add your freeCodeCamp certification URLs to the "Licenses & Certifications" section of your LinkedIn profile. This makes them easy for recruiters to find and verify.
+</Tip>
+
+## Customizing your profile
+
+<Steps>
+  <Step title="Go to Settings">
+    Navigate to [freecodecamp.org/settings](/features/settings) while logged in.
+  </Step>
+  <Step title="Update your About section">
+    Add your name, location, bio, and profile picture in the **About** section.
+  </Step>
+  <Step title="Add social links">
+    Enter your GitHub, LinkedIn, Twitter/X, Bluesky, and personal website URLs in the **Internet Presence** section.
+  </Step>
+  <Step title="Add portfolio projects">
+    Use the **Portfolio** section to add projects with titles, descriptions, URLs, and images.
+  </Step>
+  <Step title="Add work experience">
+    Use the **Work Experience** section to add roles, companies, and dates.
+  </Step>
+  <Step title="Configure privacy">
+    Use the **Privacy Settings** section to choose which parts of your profile are publicly visible.
+  </Step>
+</Steps>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Account settings" icon="gear" href="/features/settings">
+    Manage your email, privacy, and all profile content.
+  </Card>
+  <Card title="Certifications" icon="award" href="/curriculum/certifications">
+    Browse available certifications and their requirements.
+  </Card>
+</CardGroup>

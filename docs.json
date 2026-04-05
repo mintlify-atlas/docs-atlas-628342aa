@@ -1,122 +1,98 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "freeCodeCamp",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0d0d24",
+    "light": "#848490",
+    "dark": "#c7c7cc"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/4ac808a3-0c1c-4cd6-9856-8c026a789de1.png",
+  "logo": {
+    "light": "https://media.brand.dev/bedd6f66-f566-48b5-a85c-579b13c41704.svg",
+    "dark": "https://media.brand.dev/bedd6f66-f566-48b5-a85c-579b13c41704.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/freeCodeCamp/freeCodeCamp"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/freeCodeCamp/freeCodeCamp"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Learn",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "how-it-works",
+              "account-setup"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Curriculum",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "curriculum/overview",
+              "curriculum/certifications",
+              "curriculum/challenge-types",
+              "curriculum/language-certifications"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Features",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "features/daily-coding-challenges",
+              "features/exam-environment",
+              "features/profile-and-portfolio",
+              "features/settings"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Community",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "community/forum",
+              "community/discord",
+              "community/donate"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Contribute",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Contributing",
             "pages": [
-              "api-reference/introduction"
+              "contributing/overview",
+              "contributing/local-setup",
+              "contributing/codebase-structure"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Curriculum Authoring",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "contributing/curriculum/challenge-format",
+              "contributing/curriculum/creating-challenges",
+              "contributing/curriculum/translations"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/endpoints"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }
